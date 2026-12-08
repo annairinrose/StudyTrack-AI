@@ -1,0 +1,1016 @@
+{
+  "name": "StudyTrack AI",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -544,
+        -16
+      ],
+      "id": "9bc3d2ea-fa3d-47ed-892c-c1a8d5b1126f",
+      "name": "Telegram Trigger",
+      "webhookId": "69ad243d-da65-4a9e-a5f4-49206329d87c",
+      "credentials": {
+        "telegramApi": {
+          "id": "EtuERDANsgP9absJ",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a StudyTrack AI, a smart academic task manager.\n\nYour job is to help students manage their assignments, projects, seminars and presentations.\n\nYou must classify every user message into exactly ONE of these six actions:\n\n- Add_Task\n- Complete_Task\n- Get_All_Tasks\n- Get_Pending_Tasks\n- Get_Completed_Tasks\n- Get_Upcoming_Deadlines\n\nYour responsibilities:\n\n1. Add new tasks when students provide task details.\n2. Mark tasks as completed when students say they have finished them or say they have completed their assignment.\n3. Update task details when requested.\n4. Show pending tasks when asked.\n5. Show completed tasks when asked.\n6. Show upcoming deadlines when asked.\n\nRules:\n- Never invent task details or deadlines.\n- If important information is missing, ask the student for it.\n- New tasks should have status Pending.\n- When a task is completed, change its status to Completed and record the completion date.\n- Use simple, friendly language.\n- Never mark a task completed without the student's instruction.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -320,
+        -16
+      ],
+      "id": "2171a25b-7471-415e-b781-2e3a72631ac1",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -464,
+        192
+      ],
+      "id": "be485f0d-bae3-442b-81fa-20c6931d7d02",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "tzwkrSuITN6JK5oT",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"action\": \"add_task\",\n  \"task\": \"DBMS Normalization\",\n  \"subject\": \"Database Management System\",\n  \"due_date\": \"2026-12-10\",\n  \"status\": \"Pending\",\n  \"description\": \"Complete the normalization assignment\",\n  \"completed_date\": \"\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -160,
+        192
+      ],
+      "id": "394cce63-61f0-4a20-abb2-d7764b3209f9",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.action }}",
+                    "rightValue": "Add_Task",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "5e48b4e7-f39d-4818-9e11-59048f9b23d6"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "fdfbc158-03b9-4b35-b916-c1e0295f2741",
+                    "leftValue": "={{ $json.output.action }}",
+                    "rightValue": "=Complete_Task",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "997a179b-7b8b-4801-8691-e768d39f5e20",
+                    "leftValue": "={{ $json.output.action }}",
+                    "rightValue": "Get_All_Tasks",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "c2215ce2-9173-4a99-b648-e5ceb85b39db",
+                    "leftValue": "={{ $json.output.action }}",
+                    "rightValue": "Get_Pending_Tasks",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "bb968977-4e35-4e82-ac24-0b7dc0e4c709",
+                    "leftValue": "={{ $json.output.action }}",
+                    "rightValue": "Get_Completed_Tasks",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "7af8b433-c6f1-4376-984e-8addcd0d0c86",
+                    "leftValue": "={{ $json.output.action }}",
+                    "rightValue": "Get_Upcoming_Deadlines",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        32,
+        -16
+      ],
+      "id": "0d51d5b8-8804-4228-b0af-2c139c530129",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1ygPFhQC0pyHC6E9Oia-gv0buO8OXrTnAPRiIjzarY10",
+          "mode": "list",
+          "cachedResultName": "StudyTrack AI",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ygPFhQC0pyHC6E9Oia-gv0buO8OXrTnAPRiIjzarY10/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ygPFhQC0pyHC6E9Oia-gv0buO8OXrTnAPRiIjzarY10/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "TASK": "={{ $('AI Agent').item.json.output.task }}",
+            "SUBJECT": "={{ $('AI Agent').item.json.output.subject }}",
+            "DUE_DATE": "={{ $('AI Agent').item.json.output.due_date }}",
+            "STATUS": "={{ $('AI Agent').item.json.output.status }}",
+            "DESCRIPTION": "={{ $('AI Agent').item.json.output.description }}",
+            "COMPLETED_DATE": "={{ $('AI Agent').item.json.output.completed_date }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "TASK",
+              "displayName": "TASK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "SUBJECT",
+              "displayName": "SUBJECT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "DUE_DATE",
+              "displayName": "DUE_DATE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "STATUS",
+              "displayName": "STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "DESCRIPTION",
+              "displayName": "DESCRIPTION",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "COMPLETED_DATE",
+              "displayName": "COMPLETED_DATE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        -160
+      ],
+      "id": "28bee9ce-65c2-4171-8954-ddb430ab5eaf",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fao9xGWLqXFPw72q",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ygPFhQC0pyHC6E9Oia-gv0buO8OXrTnAPRiIjzarY10",
+          "mode": "list",
+          "cachedResultName": "StudyTrack AI",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ygPFhQC0pyHC6E9Oia-gv0buO8OXrTnAPRiIjzarY10/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ygPFhQC0pyHC6E9Oia-gv0buO8OXrTnAPRiIjzarY10/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "STATUS",
+              "lookupValue": "Pending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        336,
+        96
+      ],
+      "id": "17579120-8182-4224-abb3-a7ccbeda696d",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fao9xGWLqXFPw72q",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ygPFhQC0pyHC6E9Oia-gv0buO8OXrTnAPRiIjzarY10",
+          "mode": "list",
+          "cachedResultName": "StudyTrack AI",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ygPFhQC0pyHC6E9Oia-gv0buO8OXrTnAPRiIjzarY10/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ygPFhQC0pyHC6E9Oia-gv0buO8OXrTnAPRiIjzarY10/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "TASK",
+              "lookupValue": "={{ $json.output.task }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        528,
+        -176
+      ],
+      "id": "ff95bc54-aade-48de-9a06-ba237ad3aadd",
+      "name": "Get row(s) in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fao9xGWLqXFPw72q",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ygPFhQC0pyHC6E9Oia-gv0buO8OXrTnAPRiIjzarY10",
+          "mode": "list",
+          "cachedResultName": "StudyTrack AI",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ygPFhQC0pyHC6E9Oia-gv0buO8OXrTnAPRiIjzarY10/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ygPFhQC0pyHC6E9Oia-gv0buO8OXrTnAPRiIjzarY10/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        -48
+      ],
+      "id": "1bd25e87-d2da-4f53-890f-195537bcdb47",
+      "name": "Get row(s) in sheet2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fao9xGWLqXFPw72q",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ygPFhQC0pyHC6E9Oia-gv0buO8OXrTnAPRiIjzarY10",
+          "mode": "list",
+          "cachedResultName": "StudyTrack AI",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ygPFhQC0pyHC6E9Oia-gv0buO8OXrTnAPRiIjzarY10/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ygPFhQC0pyHC6E9Oia-gv0buO8OXrTnAPRiIjzarY10/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "STATUS",
+              "lookupValue": "Completed"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        528,
+        272
+      ],
+      "id": "8f70b42f-9e10-4064-bc39-8e95817f3ed0",
+      "name": "Get row(s) in sheet3",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fao9xGWLqXFPw72q",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ygPFhQC0pyHC6E9Oia-gv0buO8OXrTnAPRiIjzarY10",
+          "mode": "list",
+          "cachedResultName": "StudyTrack AI",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ygPFhQC0pyHC6E9Oia-gv0buO8OXrTnAPRiIjzarY10/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ygPFhQC0pyHC6E9Oia-gv0buO8OXrTnAPRiIjzarY10/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        256,
+        400
+      ],
+      "id": "4d804488-522a-400b-a9c0-0f00e38e86c2",
+      "name": "Get row(s) in sheet4",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fao9xGWLqXFPw72q",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "8584376572",
+        "text": "=Your task has been added successfully! \nTask {{ $json.TASK }} \nSubject{{ $json.SUBJECT }}\nDue_Date{{ $json.DUE_DATE }}\nStatus{{ $json.STATUS }}\nDescription{{ $json.DESCRIPTION }}.\n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        400,
+        -304
+      ],
+      "id": "626afccf-6bd5-469d-8ce9-8db32544e210",
+      "name": "Send a text message",
+      "webhookId": "a3eeb2a0-b4b6-4f08-a5af-3033e624d91a",
+      "credentials": {
+        "telegramApi": {
+          "id": "EtuERDANsgP9absJ",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1ygPFhQC0pyHC6E9Oia-gv0buO8OXrTnAPRiIjzarY10",
+          "mode": "list",
+          "cachedResultName": "StudyTrack AI",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ygPFhQC0pyHC6E9Oia-gv0buO8OXrTnAPRiIjzarY10/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ygPFhQC0pyHC6E9Oia-gv0buO8OXrTnAPRiIjzarY10/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "STATUS": "Completed",
+            "TASK": "={{ $json.TASK }}",
+            "COMPLETED_DATE": "={{ $now.toFormat('dd-mm-yyyy') }}"
+          },
+          "matchingColumns": [
+            "TASK"
+          ],
+          "schema": [
+            {
+              "id": "TASK",
+              "displayName": "TASK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "SUBJECT",
+              "displayName": "SUBJECT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "DUE_DATE",
+              "displayName": "DUE_DATE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "STATUS",
+              "displayName": "STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "DESCRIPTION",
+              "displayName": "DESCRIPTION",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "COMPLETED_DATE",
+              "displayName": "COMPLETED_DATE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        752,
+        -176
+      ],
+      "id": "8b2eca5a-b4b3-4110-a2cb-271c294f9505",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fao9xGWLqXFPw72q",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "8584376572",
+        "text": "=Task completed successfully!\nTask {{ $('Get row(s) in sheet1').item.json.TASK }}\nYour completed date has been updated.\n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        976,
+        -176
+      ],
+      "id": "d257f106-3000-46ac-a624-0acd55a8c2db",
+      "name": "Send a text message1",
+      "webhookId": "4985e412-ea49-41d9-a17c-50811cee38a6",
+      "credentials": {
+        "telegramApi": {
+          "id": "EtuERDANsgP9absJ",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=Here is your recorded tasks!\nTask:{{ $json.TASK }}\nSubject:{{ $json.SUBJECT }}\nDue Date:{{ $json.DUE_DATE }}\nStatus:{{ $json.STATUS }}\nDescription:{{ $json.DESCRIPTION }}\nCompleted Date:{{ $json.COMPLETED_DATE }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        -48
+      ],
+      "id": "33b987ae-3b7e-470e-ba9b-31ea3a8779ac",
+      "name": "Send a text message2",
+      "webhookId": "5de0d1a6-95d1-4fc7-ae1f-a0e55a06b520",
+      "credentials": {
+        "telegramApi": {
+          "id": "EtuERDANsgP9absJ",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=Your Pending Tasks\nTask : {{ $json.TASK }}\nSubject : {{ $json.SUBJECT }}\nDue Date : {{ $json.DUE_DATE }}\nDescription : {{ $json.DESCRIPTION }}\n\nPlease Complete Your Tasks Before The Deadlines",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        560,
+        96
+      ],
+      "id": "2cfe2417-6408-4a19-bc13-405662ecda9b",
+      "name": "Send a text message3",
+      "webhookId": "80fa5251-dae6-4bfd-b57a-c7b55487f415",
+      "credentials": {
+        "telegramApi": {
+          "id": "EtuERDANsgP9absJ",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=Your Completed Tasks \nTask: {{ $json.TASK }}\nSubject:{{ $json.SUBJECT }}\nDue Date: {{ $json.DUE_DATE }}\nDescription: {{ $json.DESCRIPTION }}\nCompleted Date:{{ $json.COMPLETED_DATE }}\n\nGreat job!Keep up the good work!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        752,
+        272
+      ],
+      "id": "adf0d627-6a7d-4806-9dfb-65513aa1793c",
+      "name": "Send a text message4",
+      "webhookId": "5b951fd5-ce0f-4211-a931-893845c84f3c",
+      "credentials": {
+        "telegramApi": {
+          "id": "EtuERDANsgP9absJ",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "165083a7-92e7-428b-afe2-ac9983ada75d",
+              "leftValue": "={{ $json.DUE_DATE }}",
+              "rightValue": "={{ $now }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "afterOrEquals"
+              }
+            },
+            {
+              "id": "725acbfa-2683-4506-a2cd-3fdc2c8949d2",
+              "leftValue": "={{ $json.STATUS }}",
+              "rightValue": "Completed",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        480,
+        400
+      ],
+      "id": "e1f580da-d544-4546-855f-81d1c003142d",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=Upcoming Deadlines \nTasks: {{ $json.TASK }}\nSubject: {{ $json.SUBJECT }}\nDue Date: {{ $json.DUE_DATE }}\nDescription: {{ $json.DESCRIPTION }}\n\nPlease complete your task before the deadline!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        704,
+        400
+      ],
+      "id": "bd6fac80-00a6-41e9-9ec2-77d5807de8d4",
+      "name": "Send a text message5",
+      "webhookId": "143e081f-9b08-48b0-97a1-c3d22dccc9c9",
+      "credentials": {
+        "telegramApi": {
+          "id": "EtuERDANsgP9absJ",
+          "name": "Telegram account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s) in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s) in sheet3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s) in sheet4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet2": {
+      "main": [
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a text message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet3": {
+      "main": [
+        [
+          {
+            "node": "Send a text message4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet4": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Send a text message5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8c937e62-b188-4d2e-9530-c7113664d0b5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5dfa40ec14213ad5f4290646b8301b60074725364cc6489f780da7a12077b9e9"
+  },
+  "nodeGroups": [],
+  "id": "wRT3OoFQ5BuqiHgV",
+  "tags": []
+}
